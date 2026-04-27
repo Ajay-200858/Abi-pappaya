@@ -19,7 +19,7 @@ html, body {
   height: 100%;
   margin: 0;
   padding: 0;
-  overflow: hidden; /* Prevent default scrolling for snap */
+  overflow-x: hidden;
 }
 
 body {
@@ -29,20 +29,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ── Snap Container ── */
+/* ── Main Container ── */
 .reel-container {
-  height: 100vh;
-  overflow-y: scroll;
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch; /* Smooth inertia for iOS */
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .reel-section {
   height: 100vh;
   width: 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -115,6 +110,62 @@ body {
   animation: slow-float 8s ease-in-out infinite;
 }
 
+/* ── ParallaxSection animations ── */
+
+/* Hero papaya: gentle float + subtle breathe */
+@keyframes float-hero {
+  0%   { transform: translateY(0px)   rotate(-1deg) scale(1); }
+  33%  { transform: translateY(-18px) rotate(1.5deg) scale(1.02); }
+  66%  { transform: translateY(-8px)  rotate(-0.5deg) scale(0.99); }
+  100% { transform: translateY(0px)   rotate(-1deg) scale(1); }
+}
+.animate-float-hero {
+  animation: float-hero 10s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Secondary papaya: slow lazy sway */
+@keyframes sway-slow {
+  0%, 100% { transform: rotate(-4deg) translateY(0px); }
+  50%      { transform: rotate(3deg)  translateY(-14px); }
+}
+.animate-sway-slow {
+  animation: sway-slow 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Secondary papaya reversed */
+@keyframes sway-reverse {
+  0%, 100% { transform: rotate(5deg)  translateY(-8px); }
+  50%      { transform: rotate(-3deg) translateY(8px); }
+}
+.animate-sway-reverse {
+  animation: sway-reverse 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Expanding ring pulse — subtle, not aggressive */
+@keyframes ring-pulse {
+  0%   { transform: translate(-50%, -50%) scale(0.88); opacity: 0.55; }
+  70%  { transform: translate(-50%, -50%) scale(1.14); opacity: 0.08; }
+  100% { transform: translate(-50%, -50%) scale(0.88); opacity: 0.55; }
+}
+.animate-ring-pulse {
+  animation: ring-pulse 5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Slower outer ring */
+@keyframes ring-pulse-slow {
+  0%   { transform: translate(-50%, -50%) scale(0.82); opacity: 0.35; }
+  70%  { transform: translate(-50%, -50%) scale(1.10); opacity: 0.04; }
+  100% { transform: translate(-50%, -50%) scale(0.82); opacity: 0.35; }
+}
+.animate-ring-pulse-slow {
+  animation: ring-pulse-slow 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @keyframes ripple-ambient {
   0% { transform: scale(0.8); opacity: 0; }
   50% { opacity: 0.1; }
@@ -128,13 +179,16 @@ body {
   animation: ripple-ambient 10s linear infinite;
 }
 
-/* ── Scrollbar Hidden ── */
-.reel-container::-webkit-scrollbar {
-  display: none;
+/* ── Scrollbar Styling ── */
+::-webkit-scrollbar {
+  width: 4px;
 }
-.reel-container {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+::-webkit-scrollbar-track {
+  background: #040712;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(249,115,22,0.3);
+  border-radius: 4px;
 }
 
 /* ── Responsive ── */

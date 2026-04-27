@@ -1,6 +1,6 @@
 "use client";
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
-import { Phone, CheckCircle, ChevronDown, Volume2, VolumeX } from "lucide-react";
+import { motion, useScroll, useTransform, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
+import { Phone, ChevronDown, Volume2, VolumeX } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 
@@ -8,11 +8,19 @@ export default function StoryHero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+  const [launched, setLaunched] = useState(false);
 
+  // Track scroll progress of this container relative to window viewport
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
   });
+
+  // Trigger launch animation after a short delay
+  useEffect(() => {
+    const t = setTimeout(() => setLaunched(true), 100);
+    return () => clearTimeout(t);
+  }, []);
 
   // --- STAGE 1 (Farm: 0 - 0.25) ---
   const stage1Opacity = useTransform(scrollYProgress, [0, 0.2, 0.25], [1, 1, 0]);
@@ -42,6 +50,11 @@ export default function StoryHero() {
   const papayaX = useTransform(smoothX, [-500, 500], [-30, 30]);
   const papayaY = useTransform(smoothY, [-500, 500], [-30, 30]);
 
+  // Hoisted: scroll progress bar height (must not be called inside JSX)
+  const scrollBarHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  // Hoisted: scroll prompt opacity
+  const scrollPromptOpacity = useTransform(scrollYProgress, [0, 0.1], [1, 0]);
+
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX - window.innerWidth / 2);
@@ -60,6 +73,13 @@ export default function StoryHero() {
   };
 
   return (
+    <AnimatePresence>
+      <motion.div
+        key="story-hero-wrapper"
+        initial={{ opacity: 0, scale: 1.04 }}
+        animate={launched ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.04 }}
+        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+      >
     <div ref={containerRef} className="relative h-[400vh] w-full bg-[#040712]">
       {/* ── AUDIO ENGINE ── */}
       <audio ref={audioRef} loop muted>
@@ -162,14 +182,14 @@ export default function StoryHero() {
         {/* Scroll Progress Bar */}
         <div className="fixed top-1/2 right-10 -translate-y-1/2 z-[100] h-40 w-1 bg-white/5 rounded-full overflow-hidden">
            <motion.div 
-             style={{ height: useTransform(scrollYProgress, [0, 1], ["0%", "100%"]) }}
+             style={{ height: scrollBarHeight }}
              className="w-full bg-brand-orange shadow-[0_0_10px_#F97316]"
            />
         </div>
 
         {/* Scroll Prompt */}
         <motion.div 
-          style={{ opacity: useTransform(scrollYProgress, [0, 0.1], [1, 0]) }}
+          style={{ opacity: scrollPromptOpacity }}
           className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] text-slate-500 flex flex-col items-center gap-1"
         >
           <span className="text-[10px] uppercase font-bold tracking-[0.3em]">Scroll to start</span>
@@ -178,5 +198,7 @@ export default function StoryHero() {
 
       </div>
     </div>
+    </motion.div>
+    </AnimatePresence>
   );
 }

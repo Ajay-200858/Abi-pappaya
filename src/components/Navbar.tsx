@@ -16,19 +16,18 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    // Since we are using a custom scroll container, we listen to that instead
-    const container = document.querySelector('.reel-container');
-    const onScroll = () => {
-      if (container) setScrolled(container.scrollTop > 50);
-    };
-    container?.addEventListener("scroll", onScroll);
-    return () => container?.removeEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
+  const scrollTo = (href: string) => {
     setOpen(false);
-    const el = document.querySelector(id);
-    el?.scrollIntoView({ behavior: 'smooth' });
+    // href is like "#products" — strip the #
+    const id = href.replace('#', '');
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
